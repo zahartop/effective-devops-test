@@ -1,17 +1,13 @@
 # Тестовое задание Effective Mobile — DevOps
 
-Python-бэкенд на стандартной библиотеке (`http.server`) за nginx-реверс-прокси, запущенные через Docker Compose. Nginx принимает запросы на порту 80 и проксирует их на бэкенд внутри изолированной Docker-сети. Порт 8080 бэкенда **не публикуется** на хост.
+## Назначение
+
+Минимальный стек для проверки навыков Docker и nginx: Python-бэкенд на `http.server` и reverse proxy nginx в двух контейнерах. Снаружи доступен только порт 80; бэкенд слушает 8080 только внутри Docker-сети `app-net`.
 
 ## Архитектура
 
 ```
-Client
-  │
-  ▼ :80
-nginx (nginx:1.27-alpine)
-  │  proxy_pass
-  ▼ :8080
-backend (python:3.12-alpine)   ← только внутри app-net
+Client → host:80 → nginx:80 → backend:8080 (docker network only)
 ```
 
 ## Требования
@@ -19,20 +15,27 @@ backend (python:3.12-alpine)   ← только внутри app-net
 - Docker Engine ≥ 24
 - Docker Compose v2 (плагин `docker compose`)
 
-## Запуск
+## Быстрый старт
 
 ```bash
 docker compose up -d --build
+docker compose ps
+docker compose exec nginx nginx -t
+curl http://localhost
 ```
 
-## Проверка
+Ожидаемый ответ `curl` — ровно строка без перевода строки в конце:
+
+```text
+Hello from Effective Mobile!
+```
+
+Проверка, что backend не доступен с хоста напрямую:
 
 ```bash
-curl http://localhost
-# Hello from Effective Mobile!
+curl http://localhost:8080
+# ожидается ошибка подключения
 ```
-
-Ожидаемый HTTP-статус — `200 OK`, тело — строка без переноса строки в конце.
 
 ## Остановка
 
@@ -53,5 +56,6 @@ docker compose down
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
